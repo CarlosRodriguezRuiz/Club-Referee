@@ -1,0 +1,14 @@
+@use 'variables' as *;
+
+// Media queries mobile-first: los estilos base son para móvil
+@mixin tablet {
+  @media (min-width: $bp-tablet) {
+    @content;
+  }
+}
+
+@mixin escritorio {
+  @media (min-width: $bp-escritorio) {
+    @content;
+  }
+}

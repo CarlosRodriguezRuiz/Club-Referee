@@ -1,0 +1,22 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+// Estilos globales. Los de cada componente van en su propio .scss con nombres BEM.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: $fuente-texto;
+  color: $color-texto;
+  background-color: $color-fondo;
+}
+
+h1,
+h2,
+h3 {
+  font-family: $fuente-titulos;
+}

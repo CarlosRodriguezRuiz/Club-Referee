@@ -1,0 +1,10 @@
+{
+  "source": {
+    "include": ["app.js", "config", "controllers", "models", "middlewares", "utils"],
+    "includePattern": ".js$"
+  },
+  "opts": {
+    "destination": "./jsondocs",
+    "recurse": true
+  }
+}
