@@ -3,20 +3,10 @@
  * Cada export es un array de middlewares que termina en validateFields,
  * así en las rutas basta con poner un solo nombre delante del controlador.
  */
-const { param, body, query } = require('express-validator');
+const { body, query } = require('express-validator');
 const validateFields = require('../middlewares/validateFields');
 const { telefonoRegex, emailRegex } = require('../utils/regex');
-
-/**
- * Valida que :id sea un entero positivo.
- * Se usa en GET /:id, PUT /:id y DELETE /:id.
- */
-const validateId = [
-  param('id')
-    .isInt({ min: 1 }).withMessage('El id debe ser un número entero positivo')
-    .toInt(),
-  validateFields,
-];
+const { validateId } = require('./common.validators'); // se reexporta para las rutas
 
 /**
  * Valida el body de un árbitro (POST y PUT).

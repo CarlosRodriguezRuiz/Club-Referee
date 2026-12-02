@@ -15,7 +15,16 @@ const telefonoRegex = /^[6-9]\d{8}$/;
  */
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/**
+ * Temporada deportiva: un año (2026) o dos años seguidos con guion (2026-2027).
+ * El grupo (-\d{4})? hace opcional el segundo año. Que el segundo sea
+ * el primero + 1 se comprueba aparte en el validador.
+ * @type {RegExp}
+ */
+const temporadaRegex = /^\d{4}(-\d{4})?$/;
+
 module.exports = {
   telefonoRegex,
   emailRegex,
+  temporadaRegex,
 };

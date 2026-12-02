@@ -48,11 +48,53 @@ const deleteArbitro = `
   WHERE id_arbitro = $1
   RETURNING *;`;
 
+// ==================== COMPETICIONES ====================
+
+/** Lista todas las competiciones, las más recientes primero. */
+const getAllCompeticiones = `
+  SELECT id_competicion, nombre, tipo, temporada
+  FROM competiciones
+  ORDER BY temporada DESC NULLS LAST, nombre;`;
+
+/** Obtiene una competición por su id. $1 = id_competicion */
+const getCompeticionById = `
+  SELECT id_competicion, nombre, tipo, temporada
+  FROM competiciones
+  WHERE id_competicion = $1;`;
+
+/** Crea una competición. $1..$3 = nombre, tipo, temporada */
+const createCompeticion = `
+  INSERT INTO competiciones (nombre, tipo, temporada)
+  VALUES ($1, $2, $3)
+  RETURNING *;`;
+
+/** Actualiza todos los campos de una competición. $1..$3 = campos, $4 = id_competicion */
+const updateCompeticion = `
+  UPDATE competiciones
+  SET nombre = $1,
+      tipo = $2,
+      temporada = $3
+  WHERE id_competicion = $4
+  RETURNING *;`;
+
+/** Borra una competición (y en cascada sus sedes, turnos y designaciones). $1 = id_competicion */
+const deleteCompeticion = `
+  DELETE FROM competiciones
+  WHERE id_competicion = $1
+  RETURNING *;`;
+
 module.exports = {
+  // Árbitros
   getAllArbitros,
   countArbitros,
   getArbitroById,
   createArbitro,
   updateArbitro,
   deleteArbitro,
+  // Competiciones
+  getAllCompeticiones,
+  getCompeticionById,
+  createCompeticion,
+  updateCompeticion,
+  deleteCompeticion,
 };
