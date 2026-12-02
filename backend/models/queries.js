@@ -83,6 +83,50 @@ const deleteCompeticion = `
   WHERE id_competicion = $1
   RETURNING *;`;
 
+// ==================== SEDES ====================
+
+/** Lista todas las sedes ordenadas por municipio y nombre. */
+const getAllSedes = `
+  SELECT id_sede, nombre, direccion, municipio, num_campos, id_competicion
+  FROM sedes
+  ORDER BY municipio NULLS LAST, nombre, id_sede;`;
+
+/** Lista las sedes de una competición. $1 = id_competicion */
+const getSedesByCompeticion = `
+  SELECT id_sede, nombre, direccion, municipio, num_campos, id_competicion
+  FROM sedes
+  WHERE id_competicion = $1
+  ORDER BY municipio NULLS LAST, nombre, id_sede;`;
+
+/** Obtiene una sede por su id. $1 = id_sede */
+const getSedeById = `
+  SELECT id_sede, nombre, direccion, municipio, num_campos, id_competicion
+  FROM sedes
+  WHERE id_sede = $1;`;
+
+/** Crea una sede. $1..$5 = nombre, direccion, municipio, num_campos, id_competicion */
+const createSede = `
+  INSERT INTO sedes (nombre, direccion, municipio, num_campos, id_competicion)
+  VALUES ($1, $2, $3, $4, $5)
+  RETURNING *;`;
+
+/** Actualiza todos los campos de una sede. $1..$5 = campos, $6 = id_sede */
+const updateSede = `
+  UPDATE sedes
+  SET nombre = $1,
+      direccion = $2,
+      municipio = $3,
+      num_campos = $4,
+      id_competicion = $5
+  WHERE id_sede = $6
+  RETURNING *;`;
+
+/** Borra una sede (y en cascada sus turnos y designaciones). $1 = id_sede */
+const deleteSede = `
+  DELETE FROM sedes
+  WHERE id_sede = $1
+  RETURNING *;`;
+
 module.exports = {
   // Árbitros
   getAllArbitros,
@@ -97,4 +141,11 @@ module.exports = {
   createCompeticion,
   updateCompeticion,
   deleteCompeticion,
+  // Sedes
+  getAllSedes,
+  getSedesByCompeticion,
+  getSedeById,
+  createSede,
+  updateSede,
+  deleteSede,
 };
