@@ -2,17 +2,29 @@
  * @file Modelo de árbitros: ejecuta las consultas SQL de la tabla arbitros.
  * Solo habla con la base de datos; los códigos HTTP y los errores los gestiona el controlador.
  */
-const { executeQuery } = require('../utils/dbHelper');
-const queries = require('./queries');
+const { executeQuery } = require("../utils/dbHelper");
+const queries = require("./queries");
 
 /**
- * Obtiene todos los árbitros.
+ * Obtiene una página de árbitros.
  * @async
- * @returns {Promise<Array<Object>>} Lista de árbitros.
+ * @param {number} limit - Número de árbitros por página.
+ * @param {number} offset - Cuántos árbitros saltar desde el principio.
+ * @returns {Promise<Array<Object>>} Árbitros de esa página.
  */
-const getAllArbitros = async () => {
-  const result = await executeQuery(queries.getAllArbitros);
+const getAllArbitros = async (limit, offset) => {
+  const result = await executeQuery(queries.getAllArbitros, [limit, offset]);
   return result.rows;
+};
+
+/**
+ * Cuenta el total de árbitros.
+ * @async
+ * @returns {Promise<number>} Número total de árbitros.
+ */
+const countArbitros = async () => {
+  const result = await executeQuery(queries.countArbitros);
+  return result.rows[0].total;
 };
 
 /**
@@ -38,13 +50,20 @@ const getArbitroById = async (id) => {
  * @param {boolean} [arbitro.tiene_coche=false]
  * @returns {Promise<Object>} El árbitro creado.
  */
-const createArbitro = async ({ nombre, apellidos, telefono, email, municipio, tiene_coche = false }) => {
+const createArbitro = async ({
+  nombre,
+  apellidos,
+  telefono,
+  email,
+  municipio,
+  tiene_coche = false,
+}) => {
   const result = await executeQuery(queries.createArbitro, [
     nombre,
     apellidos,
     telefono,
-    email,
-    municipio,
+    email || null, // "" o undefined → NULL (email es UNIQUE y dos NULL no chocan)
+    municipio || null,
     tiene_coche,
   ]);
   return result.rows[0];
@@ -66,14 +85,22 @@ const createArbitro = async ({ nombre, apellidos, telefono, email, municipio, ti
  */
 const updateArbitro = async (
   id,
-  { nombre, apellidos, telefono, email, municipio, tiene_coche = false, activo = true }
-) => {
-  const result = await executeQuery(queries.updateArbitro, [
+  {
     nombre,
     apellidos,
     telefono,
     email,
     municipio,
+    tiene_coche = false,
+    activo = true,
+  },
+) => {
+  const result = await executeQuery(queries.updateArbitro, [
+    nombre,
+    apellidos,
+    telefono,
+    email || null, // "" o undefined → NULL (email es UNIQUE y dos NULL no chocan)
+    municipio || null,
     tiene_coche,
     activo,
     id,
@@ -94,6 +121,7 @@ const deleteArbitro = async (id) => {
 
 module.exports = {
   getAllArbitros,
+  countArbitros,
   getArbitroById,
   createArbitro,
   updateArbitro,

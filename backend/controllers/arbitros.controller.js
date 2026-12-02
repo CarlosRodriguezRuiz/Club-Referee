@@ -2,12 +2,13 @@
  * @file Controlador de árbitros: recibe la petición, llama al modelo y responde.
  * Traduce los errores de PostgreSQL a códigos HTTP.
  */
+const { matchedData } = require('express-validator');
 const arbitrosModel = require('../models/arbitros.model');
 
 /**
  * Responde al cliente según el error de PostgreSQL.
  * - 23505 (unique_violation): teléfono o email repetido → 409.
- * - 23503 (foreign_key_violation): el árbitro tiene designaciones → 409.
+ * - 23001 (restrict_violation) / 23503 (foreign_key_violation): el árbitro tiene designaciones → 409.
  * - Cualquier otro error → 500.
  * @param {Error & {code?: string}} error - Error lanzado por pg.
  * @param {import('express').Response} res
@@ -27,16 +28,29 @@ const handleDbError = (error, res) => {
 };
 
 /**
- * GET /api/arbitros
- * Lista todos los árbitros.
+ * GET /api/arbitros?page=1&limit=10
+ * Lista los árbitros paginados. Si no llegan page o limit, usa 1 y 10.
  * @async
  * @param {import('express').Request} req
  * @param {import('express').Response} res
  */
 const getAllArbitros = async (req, res) => {
   try {
-    const arbitros = await arbitrosModel.getAllArbitros();
-    res.status(200).json(arbitros);
+    const { page = 1, limit = 10 } = matchedData(req, { locations: ['query'] });
+    const offset = (page - 1) * limit;
+
+    const [arbitros, total] = await Promise.all([
+      arbitrosModel.getAllArbitros(limit, offset),
+      arbitrosModel.countArbitros(),
+    ]);
+
+    res.status(200).json({
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      arbitros,
+    });
   } catch (error) {
     handleDbError(error, res);
   }

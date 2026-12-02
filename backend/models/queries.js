@@ -5,11 +5,17 @@
 
 // ==================== ÁRBITROS ====================
 
-/** Lista todos los árbitros ordenados por apellidos y nombre. */
+/** Lista una página de árbitros ordenados por apellidos y nombre. $1 = limit, $2 = offset */
 const getAllArbitros = `
   SELECT id_arbitro, nombre, apellidos, telefono, email, municipio, tiene_coche, activo
   FROM arbitros
-  ORDER BY apellidos, nombre;`;
+  ORDER BY apellidos, nombre, id_arbitro
+  LIMIT $1 OFFSET $2;`;
+
+/** Cuenta el total de árbitros (para calcular el número de páginas). */
+const countArbitros = `
+  SELECT COUNT(*)::int AS total
+  FROM arbitros;`;
 
 /** Obtiene un árbitro por su id. $1 = id_arbitro */
 const getArbitroById = `
@@ -44,6 +50,7 @@ const deleteArbitro = `
 
 module.exports = {
   getAllArbitros,
+  countArbitros,
   getArbitroById,
   createArbitro,
   updateArbitro,
