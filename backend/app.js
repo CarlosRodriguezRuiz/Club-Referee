@@ -22,8 +22,8 @@ app.use(cors());
 
 // Rutas de la API
 // (se irán añadiendo en cada CRUD)
-// const arbitrosRoutes = require('./routes/arbitros.routes');
-// app.use('/api/arbitros', arbitrosRoutes);
+const arbitrosRoutes = require('./routes/arbitros.routes');
+app.use('/api/arbitros', arbitrosRoutes);
 
 // GET http://localhost:3000/api
 app.get('/api', (req, res) => {
