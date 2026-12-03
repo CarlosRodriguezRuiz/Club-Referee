@@ -18,6 +18,9 @@ router.get('/', validatePaginacion, arbitrosController.getAllArbitros);
 // GET http://localhost:3000/api/arbitros/2
 router.get('/:id', validateId, arbitrosController.getArbitroById);
 
+// GET http://localhost:3000/api/arbitros/2/designaciones  (vista con JOIN)
+router.get('/:id/designaciones', validateId, arbitrosController.getDesignacionesDeArbitro);
+
 // POST http://localhost:3000/api/arbitros
 router.post('/', validateArbitro, arbitrosController.createArbitro);
 

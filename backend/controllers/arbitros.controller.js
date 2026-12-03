@@ -129,10 +129,36 @@ const deleteArbitro = async (req, res) => {
   }
 };
 
+/**
+ * GET /api/arbitros/:id/designaciones
+ * Vista con JOIN: la "agenda" de un árbitro.
+ * - El árbitro no existe → 404.
+ * - Existe pero no tiene designaciones → 200 con designaciones: [].
+ * @async
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
+const getDesignacionesDeArbitro = async (req, res) => {
+  try {
+    // Las dos consultas no dependen una de otra: se lanzan a la vez
+    const [arbitro, designaciones] = await Promise.all([
+      arbitrosModel.getArbitroById(req.params.id),
+      arbitrosModel.getDesignacionesDeArbitro(req.params.id),
+    ]);
+    if (!arbitro) {
+      return res.status(404).json({ msg: 'Árbitro no encontrado' });
+    }
+    res.status(200).json({ arbitro, total: designaciones.length, designaciones });
+  } catch (error) {
+    handleDbError(error, res);
+  }
+};
+
 module.exports = {
   getAllArbitros,
   getArbitroById,
   createArbitro,
   updateArbitro,
   deleteArbitro,
+  getDesignacionesDeArbitro,
 };

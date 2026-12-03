@@ -9,6 +9,7 @@ const {
   validateDesignacion,
   validateEstado,
   validateFiltroDesignaciones,
+  validateFiltrosDetalle,
 } = require('../validators/designaciones.validators');
 
 const router = express.Router();
@@ -16,6 +17,10 @@ const router = express.Router();
 // GET http://localhost:3000/api/designaciones
 // GET http://localhost:3000/api/designaciones?turno=1
 router.get('/', validateFiltroDesignaciones, designacionesController.getAllDesignaciones);
+
+// GET http://localhost:3000/api/designaciones/detalle?fecha=2026-12-05&estado=sin_avisar&page=1&limit=10
+// Vista con JOIN. Tiene que ir ANTES de '/:id': si no, Express tomaría "detalle" como un id → 400.
+router.get('/detalle', validateFiltrosDetalle, designacionesController.getDesignacionesDetalle);
 
 // GET http://localhost:3000/api/designaciones/1
 router.get('/:id', validateId, designacionesController.getDesignacionById);

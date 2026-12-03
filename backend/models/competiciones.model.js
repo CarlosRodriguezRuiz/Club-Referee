@@ -76,7 +76,34 @@ const deleteCompeticion = async (id) => {
   return result.rows[0];
 };
 
+/**
+ * Vista: una competición con sus sedes (LEFT JOIN).
+ * La consulta devuelve una fila por sede con los datos de la competición repetidos;
+ * aquí se agrupan en un solo objeto con un array de sedes.
+ * @async
+ * @param {number} id - id_competicion.
+ * @returns {Promise<Object|undefined>} { ...competicion, sedes: [...] }, o undefined si no existe.
+ */
+const getCompeticionConSedes = async (id) => {
+  const { rows } = await executeQuery(queries.getCompeticionConSedes, [id]);
+  if (rows.length === 0) return undefined; // la competición no existe
+
+  const { id_competicion, nombre, tipo, temporada } = rows[0];
+  const sedes = rows
+    .filter((fila) => fila.id_sede !== null) // sin sedes, el LEFT JOIN da una fila con la sede a null
+    .map(({ id_sede, sede, direccion, municipio, num_campos }) => ({
+      id_sede,
+      nombre: sede,
+      direccion,
+      municipio,
+      num_campos,
+    }));
+
+  return { id_competicion, nombre, tipo, temporada, total_sedes: sedes.length, sedes };
+};
+
 module.exports = {
+  getCompeticionConSedes,
   getAllCompeticiones,
   getCompeticionById,
   createCompeticion,

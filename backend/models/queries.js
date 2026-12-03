@@ -232,6 +232,57 @@ const deleteDesignacion = `
   WHERE id_designacion = $1
   RETURNING *;`;
 
+// ==================== VISTAS CON JOIN ====================
+
+/**
+ * Vista 1: una competición con todas sus sedes. $1 = id_competicion
+ * LEFT JOIN para que la competición salga aunque no tenga sedes
+ * (en ese caso las columnas de la sede vienen a null).
+ * Devuelve una fila por sede; el modelo las agrupa en { competicion, sedes: [...] }.
+ */
+const getCompeticionConSedes = `
+  SELECT c.id_competicion, c.nombre, c.tipo, c.temporada,
+         s.id_sede, s.nombre AS sede, s.direccion, s.municipio, s.num_campos
+  FROM competiciones c
+  LEFT JOIN sedes s ON s.id_competicion = c.id_competicion
+  WHERE c.id_competicion = $1
+  ORDER BY s.municipio NULLS LAST, s.nombre;`;
+
+/**
+ * Vista 2: designaciones con todos sus datos legibles (5 tablas).
+ * Se divide en dos trozos porque el WHERE se construye en el modelo según
+ * los filtros que lleguen, y el mismo FROM + WHERE sirve para el COUNT.
+ */
+const SELECT_DESIGNACIONES_DETALLE = `
+  SELECT d.id_designacion, d.rol, d.estado, d.motivo_rechazo, d.hora_llegada,
+         t.id_turno, t.inicio, t.fin, t.campo,
+         s.id_sede, s.nombre AS sede, s.municipio,
+         c.id_competicion, c.nombre AS competicion,
+         a.id_arbitro, a.nombre || ' ' || a.apellidos AS arbitro, a.telefono`;
+
+const FROM_DESIGNACIONES_DETALLE = `
+  FROM designaciones d
+  JOIN turnos t        ON t.id_turno = d.id_turno
+  JOIN sedes s         ON s.id_sede = t.id_sede
+  JOIN competiciones c ON c.id_competicion = s.id_competicion
+  JOIN arbitros a      ON a.id_arbitro = d.id_arbitro`;
+
+/**
+ * Vista 3: la agenda de un árbitro (sus designaciones con turno, sede y competición).
+ * $1 = id_arbitro
+ */
+const getDesignacionesDeArbitro = `
+  SELECT d.id_designacion, d.rol, d.estado, d.motivo_rechazo, d.hora_llegada,
+         t.id_turno, t.inicio, t.fin, t.campo,
+         s.id_sede, s.nombre AS sede, s.municipio, s.direccion,
+         c.id_competicion, c.nombre AS competicion
+  FROM designaciones d
+  JOIN turnos t        ON t.id_turno = d.id_turno
+  JOIN sedes s         ON s.id_sede = t.id_sede
+  JOIN competiciones c ON c.id_competicion = s.id_competicion
+  WHERE d.id_arbitro = $1
+  ORDER BY t.inicio;`;
+
 module.exports = {
   // Árbitros
   getAllArbitros,
@@ -268,4 +319,9 @@ module.exports = {
   updateDesignacion,
   updateEstadoDesignacion,
   deleteDesignacion,
+  // Vistas con JOIN
+  getCompeticionConSedes,
+  SELECT_DESIGNACIONES_DETALLE,
+  FROM_DESIGNACIONES_DETALLE,
+  getDesignacionesDeArbitro,
 };

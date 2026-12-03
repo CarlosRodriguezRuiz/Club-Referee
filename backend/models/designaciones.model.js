@@ -108,7 +108,55 @@ const deleteDesignacion = async (id) => {
   return result.rows[0];
 };
 
+/**
+ * Vista: designaciones con datos legibles (JOIN de 5 tablas), filtros opcionales y paginación.
+ * El WHERE se construye según los filtros que lleguen. Los valores NUNCA se meten en el texto
+ * del SQL: cada filtro añade un marcador $n y su valor va al array (evita la inyección SQL).
+ * @async
+ * @param {Object} filtros - Todos opcionales.
+ * @param {string} [filtros.fecha] - "2026-12-05": turnos que empiezan ese día.
+ * @param {number} [filtros.competicion] - id_competicion.
+ * @param {number} [filtros.sede] - id_sede.
+ * @param {string} [filtros.estado] - 'sin_avisar', 'avisada', 'confirmada' o 'rechazada'.
+ * @param {number} [filtros.arbitro] - id_arbitro.
+ * @param {number} limit - Filas por página.
+ * @param {number} offset - Filas que se saltan.
+ * @returns {Promise<{total: number, designaciones: Array<Object>}>}
+ */
+const getDesignacionesDetalle = async (filtros, limit, offset) => {
+  const condiciones = [];
+  const valores = [];
+
+  // Cada filtro: guardo el valor y uso su posición en el array como número del marcador
+  const añadir = (condicion, valor) => {
+    valores.push(valor);
+    condiciones.push(condicion.replace('?', `$${valores.length}`));
+  };
+
+  if (filtros.fecha) añadir('t.inicio::date = ?', filtros.fecha); // ::date quita la hora
+  if (filtros.competicion) añadir('c.id_competicion = ?', filtros.competicion);
+  if (filtros.sede) añadir('s.id_sede = ?', filtros.sede);
+  if (filtros.estado) añadir('d.estado = ?', filtros.estado);
+  if (filtros.arbitro) añadir('a.id_arbitro = ?', filtros.arbitro);
+
+  const where = condiciones.length > 0 ? `WHERE ${condiciones.join(' AND ')}` : '';
+
+  // El COUNT lleva el MISMO FROM y WHERE: si no, totalPages no cuadraría con los filtros
+  const sqlTotal = `SELECT COUNT(*)::int AS total ${queries.FROM_DESIGNACIONES_DETALLE} ${where};`;
+  const sqlDatos = `${queries.SELECT_DESIGNACIONES_DETALLE} ${queries.FROM_DESIGNACIONES_DETALLE} ${where}
+    ORDER BY t.inicio, d.rol, d.id_designacion
+    LIMIT $${valores.length + 1} OFFSET $${valores.length + 2};`;
+
+  const [resTotal, resDatos] = await Promise.all([
+    executeQuery(sqlTotal, valores),
+    executeQuery(sqlDatos, [...valores, limit, offset]),
+  ]);
+
+  return { total: resTotal.rows[0].total, designaciones: resDatos.rows };
+};
+
 module.exports = {
+  getDesignacionesDetalle,
   getAllDesignaciones,
   getDesignacionesByTurno,
   getDesignacionById,

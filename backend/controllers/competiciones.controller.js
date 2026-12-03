@@ -114,7 +114,28 @@ const deleteCompeticion = async (req, res) => {
   }
 };
 
+/**
+ * GET /api/competiciones/:id/sedes
+ * Vista con JOIN: la competición con todas sus sedes, o 404 si no existe.
+ * Si existe pero no tiene sedes, responde 200 con sedes: [].
+ * @async
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
+const getCompeticionConSedes = async (req, res) => {
+  try {
+    const competicion = await competicionesModel.getCompeticionConSedes(req.params.id);
+    if (!competicion) {
+      return res.status(404).json({ msg: 'Competición no encontrada' });
+    }
+    res.status(200).json(competicion);
+  } catch (error) {
+    handleDbError(error, res);
+  }
+};
+
 module.exports = {
+  getCompeticionConSedes,
   getAllCompeticiones,
   getCompeticionById,
   createCompeticion,

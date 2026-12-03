@@ -81,7 +81,44 @@ const validateFiltroDesignaciones = [
   validateFields,
 ];
 
+/**
+ * Valida los filtros y la paginación de la vista GET /api/designaciones/detalle.
+ * Todo opcional: sin filtros devuelve todas, paginadas (page=1, limit=10 por defecto).
+ */
+const validateFiltrosDetalle = [
+  query('fecha')
+    .optional()
+    .isDate({ format: 'YYYY-MM-DD', strictMode: true }).withMessage('fecha debe tener formato YYYY-MM-DD (ej. 2026-12-05)'),
+  query('competicion')
+    .optional()
+    .isInt({ min: 1 }).withMessage('competicion debe ser un entero positivo')
+    .toInt(),
+  query('sede')
+    .optional()
+    .isInt({ min: 1 }).withMessage('sede debe ser un entero positivo')
+    .toInt(),
+  query('estado')
+    .optional()
+    .trim()
+    .toLowerCase()
+    .isIn(ESTADOS).withMessage(`estado debe ser: ${ESTADOS.join(', ')}`),
+  query('arbitro')
+    .optional()
+    .isInt({ min: 1 }).withMessage('arbitro debe ser un entero positivo')
+    .toInt(),
+  query('page')
+    .optional()
+    .isInt({ min: 1 }).withMessage('page debe ser un entero mayor o igual que 1')
+    .toInt(),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 100 }).withMessage('limit debe ser un entero entre 1 y 100')
+    .toInt(),
+  validateFields,
+];
+
 module.exports = {
+  validateFiltrosDetalle,
   validateId,
   validateDesignacion,
   validateEstado,

@@ -119,6 +119,17 @@ const deleteArbitro = async (id) => {
   return result.rows[0];
 };
 
+/**
+ * Vista: designaciones de un árbitro con turno, sede y competición (JOIN de 4 tablas).
+ * @async
+ * @param {number} id - id_arbitro.
+ * @returns {Promise<Array<Object>>} Sus designaciones ordenadas por fecha (vacía si no tiene).
+ */
+const getDesignacionesDeArbitro = async (id) => {
+  const result = await executeQuery(queries.getDesignacionesDeArbitro, [id]);
+  return result.rows;
+};
+
 module.exports = {
   getAllArbitros,
   countArbitros,
@@ -126,4 +137,5 @@ module.exports = {
   createArbitro,
   updateArbitro,
   deleteArbitro,
+  getDesignacionesDeArbitro,
 };

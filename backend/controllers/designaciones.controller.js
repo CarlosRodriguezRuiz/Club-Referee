@@ -158,7 +158,35 @@ const deleteDesignacion = async (req, res) => {
   }
 };
 
+/**
+ * GET /api/designaciones/detalle?fecha=&competicion=&sede=&estado=&arbitro=&page=&limit=
+ * Vista con JOIN: designaciones con turno, sede, competición y árbitro legibles,
+ * con filtros opcionales combinables y paginación.
+ * @async
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
+const getDesignacionesDetalle = async (req, res) => {
+  try {
+    // matchedData: valores ya validados y convertidos (en Express 5 req.query no se modifica)
+    const { page = 1, limit = 10, ...filtros } = matchedData(req, { locations: ['query'] });
+    const offset = (page - 1) * limit;
+    const { total, designaciones } = await designacionesModel.getDesignacionesDetalle(filtros, limit, offset);
+    res.status(200).json({
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      filtros, // devuelve los filtros aplicados: útil para el front y para depurar
+      designaciones,
+    });
+  } catch (error) {
+    handleDbError(error, res);
+  }
+};
+
 module.exports = {
+  getDesignacionesDetalle,
   getAllDesignaciones,
   getDesignacionById,
   createDesignacion,

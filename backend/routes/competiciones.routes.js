@@ -17,6 +17,9 @@ router.get('/', competicionesController.getAllCompeticiones);
 // GET http://localhost:3000/api/competiciones/1
 router.get('/:id', validateId, competicionesController.getCompeticionById);
 
+// GET http://localhost:3000/api/competiciones/1/sedes  (vista con JOIN)
+router.get('/:id/sedes', validateId, competicionesController.getCompeticionConSedes);
+
 // POST http://localhost:3000/api/competiciones
 router.post('/', validateCompeticion, competicionesController.createCompeticion);
 
