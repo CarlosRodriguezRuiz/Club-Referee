@@ -171,6 +171,67 @@ const deleteTurno = `
   WHERE id_turno = $1
   RETURNING id_turno, inicio, fin, campo, n_partidos, id_sede;`;
 
+// ==================== DESIGNACIONES ====================
+// CRUD sencillo con ids. La vista con nombres de árbitro, sede, etc. (JOIN) va aparte.
+
+/** Lista todas las designaciones, agrupadas por turno y rol. */
+const getAllDesignaciones = `
+  SELECT id_designacion, id_turno, id_arbitro, id_admin, rol, estado,
+         fecha_creacion, fecha_respuesta, motivo_rechazo, hora_llegada
+  FROM designaciones
+  ORDER BY id_turno, rol, id_designacion;`;
+
+/** Lista las designaciones de un turno. $1 = id_turno */
+const getDesignacionesByTurno = `
+  SELECT id_designacion, id_turno, id_arbitro, id_admin, rol, estado,
+         fecha_creacion, fecha_respuesta, motivo_rechazo, hora_llegada
+  FROM designaciones
+  WHERE id_turno = $1
+  ORDER BY rol, id_designacion;`;
+
+/** Obtiene una designación por su id. $1 = id_designacion */
+const getDesignacionById = `
+  SELECT id_designacion, id_turno, id_arbitro, id_admin, rol, estado,
+         fecha_creacion, fecha_respuesta, motivo_rechazo, hora_llegada
+  FROM designaciones
+  WHERE id_designacion = $1;`;
+
+/**
+ * Crea una designación. El estado empieza en 'sin_avisar' (DEFAULT) y fecha_creacion se pone sola.
+ * $1..$5 = id_turno, id_arbitro, id_admin, rol, hora_llegada
+ */
+const createDesignacion = `
+  INSERT INTO designaciones (id_turno, id_arbitro, id_admin, rol, hora_llegada)
+  VALUES ($1, $2, $3, $4, $5)
+  RETURNING *;`;
+
+/**
+ * Edita los datos de una designación (no el estado: eso va por PATCH).
+ * $1..$4 = id_turno, id_arbitro, rol, hora_llegada · $5 = id_designacion
+ */
+const updateDesignacion = `
+  UPDATE designaciones
+  SET id_turno = $1,
+      id_arbitro = $2,
+      rol = $3,
+      hora_llegada = $4
+  WHERE id_designacion = $5
+  RETURNING *;`;
+
+/** Cambia solo el estado (y el motivo si se rechaza). $1 = estado, $2 = motivo_rechazo, $3 = id_designacion */
+const updateEstadoDesignacion = `
+  UPDATE designaciones
+  SET estado = $1,
+      motivo_rechazo = $2
+  WHERE id_designacion = $3
+  RETURNING *;`;
+
+/** Borra una designación. $1 = id_designacion */
+const deleteDesignacion = `
+  DELETE FROM designaciones
+  WHERE id_designacion = $1
+  RETURNING *;`;
+
 module.exports = {
   // Árbitros
   getAllArbitros,
@@ -199,4 +260,12 @@ module.exports = {
   createTurno,
   updateTurno,
   deleteTurno,
+  // Designaciones
+  getAllDesignaciones,
+  getDesignacionesByTurno,
+  getDesignacionById,
+  createDesignacion,
+  updateDesignacion,
+  updateEstadoDesignacion,
+  deleteDesignacion,
 };

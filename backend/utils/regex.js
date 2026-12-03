@@ -23,8 +23,16 @@ const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  */
 const temporadaRegex = /^\d{4}(-\d{4})?$/;
 
+/**
+ * Hora en formato 24 h HH:MM, de 00:00 a 23:59.
+ * [01]\d cubre 00-19 y 2[0-3] cubre 20-23; [0-5]\d son los minutos 00-59.
+ * @type {RegExp}
+ */
+const horaRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 module.exports = {
   telefonoRegex,
   emailRegex,
   temporadaRegex,
+  horaRegex,
 };
