@@ -40,6 +40,8 @@ club-referee/
 │   ├── middlewares/        # error404, morgan, JWT…
 │   ├── validators/         # validaciones con express-validator
 │   ├── utils/              # funciones auxiliares (regex…)
+│   ├── seeders/            # crea el admin inicial con la contraseña hasheada
+│   ├── migraciones/        # cambios de esquema sobre una BD ya creada
 │   ├── tests/              # Jest + Supertest
 │   └── queries.sql         # tablas y datos de ejemplo
 ├── frontend/
@@ -51,7 +53,8 @@ club-referee/
 │       ├── hooks/          # custom hooks
 │       └── styles/         # SASS: variables, mixins y estilos globales
 └── docs/
-    └── modelo-entidad-relacion.drawio
+    ├── modelo-entidad-relacion.drawio
+    └── pruebas-postman.txt # ejemplos de peticiones para Postman
 ```
 
 ## Modelo de datos
@@ -70,17 +73,59 @@ Tablas de la fase 1 (ver [`backend/queries.sql`](backend/queries.sql)):
 ## Puesta en marcha en local
 
 ### Base de datos
-1. Crea una base de datos en PostgreSQL, por ejemplo `club_referee`.
+1. Crea la base de datos en PostgreSQL. Lleva mayúsculas, así que el nombre va entre comillas dobles:
+   ```sql
+   CREATE DATABASE "ClubReferee";
+   ```
 2. Ejecuta `backend/queries.sql` para crear las tablas y los datos de ejemplo.
 
 ### Backend
 ```bash
 cd backend
-cp .env.example .env   # y rellena tus datos
+cp .env.example .env   # y rellena tus datos (PG_*, ULTRA_SECRET_KEY y ADMIN_*)
 npm install
+npm run seed           # crea el admin con la contraseña de ADMIN_PASSWORD hasheada con bcrypt
 npm run dev            # http://localhost:3000/api
 ```
-Documentación de la API: http://localhost:3000/api-docs
+
+`ULTRA_SECRET_KEY` es la clave con la que se firman los tokens: tiene que ser larga y aleatoria. Puedes generarla con:
+```bash
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```
+
+Documentación de la API (Swagger): http://localhost:3000/api-docs
+
+### Tests del backend
+Con la base de datos arrancada (no hace falta el servidor):
+```bash
+cd backend
+npm test
+```
+90 tests con Jest y Supertest: login, protección con token y todos los recursos. Cada test crea sus propios datos y los borra al terminar.
+
+## API
+
+Todas las rutas salvo el login piden la cabecera `Authorization: Bearer <token>`. El token se consigue en el login y caduca a las 8 horas.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/auth/login` | Login del admin (pública) → devuelve el token |
+| GET · POST | `/api/arbitros` | Listar (paginado: `?page=&limit=`) · crear |
+| GET · PUT · DELETE | `/api/arbitros/:id` | Ver · editar · borrar |
+| GET | `/api/arbitros/:id/designaciones` | Vista: agenda del árbitro |
+| GET · POST | `/api/competiciones` | Listar · crear |
+| GET · PUT · DELETE | `/api/competiciones/:id` | Ver · editar · borrar (en cascada) |
+| GET | `/api/competiciones/:id/sedes` | Vista: competición con sus sedes |
+| GET · POST | `/api/sedes` | Listar (`?competicion=`) · crear |
+| GET · PUT · DELETE | `/api/sedes/:id` | Ver · editar · borrar (en cascada) |
+| GET · POST | `/api/turnos` | Listar (`?sede=`) · crear |
+| GET · PUT · DELETE | `/api/turnos/:id` | Ver · editar · borrar (en cascada) |
+| GET · POST | `/api/designaciones` | Listar (`?turno=`) · crear |
+| GET | `/api/designaciones/detalle` | Vista con filtros (`fecha`, `competicion`, `sede`, `estado`, `arbitro`) y paginación |
+| GET · PUT · DELETE | `/api/designaciones/:id` | Ver · editar · borrar |
+| PATCH | `/api/designaciones/:id/estado` | Cambiar el estado (`sin_avisar`, `avisada`, `confirmada`, `rechazada`) |
+
+El detalle de cada ruta (body, respuestas y errores) está en Swagger.
 
 ### Frontend
 ```bash

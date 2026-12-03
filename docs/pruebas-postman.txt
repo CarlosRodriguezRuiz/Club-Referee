@@ -1,0 +1,919 @@
+==========================================================================
+  CLUB REFEREE · PRUEBAS PARA POSTMAN
+  Árbitros y Competiciones
+==========================================================================
+
+ANTES DE EMPEZAR
+----------------
+1. Docker arrancado (contenedor some-postgres).
+2. Servidor lanzado DESDE LA CARPETA backend:
+       cd backend
+       npm run dev
+3. En Postman, para POST y PUT:
+       Body → raw → JSON
+   (Postman añade solo la cabecera Content-Type: application/json)
+
+URL base:  http://localhost:3000
+
+Datos que hay ahora en la base de datos:
+  - Árbitros: ids 1, 2, 3 y 4 (Andrea, Sergio, Lucía, Daniel)
+  - Competiciones: ids 1, 2 y 3
+
+⚠ OJO CON LOS DELETE
+  - Borra solo lo que tú hayas creado en estas pruebas (apunta el id que
+    te devuelve el POST).
+  - Borrar una competición real se lleva en CASCADA sus sedes, turnos y
+    designaciones. No borres la 1, la 2 ni la 3.
+
+
+==========================================================================
+  0. COMPROBAR QUE LA API RESPONDE
+==========================================================================
+
+GET http://localhost:3000/api
+  → 200  { "msg": "API de Club Referee funcionando" }
+
+GET http://localhost:3000/api/no-existe
+  → 404  (lo responde el middleware error404)
+
+
+==========================================================================
+  0b. LOGIN Y TOKEN  (HAZLO ANTES QUE NADA)
+==========================================================================
+
+Desde el login, TODAS las rutas de /api/arbitros, /api/competiciones,
+/api/sedes, /api/turnos y /api/designaciones piden token.
+Solo son públicas:  /api  ·  /api/auth/login  ·  /api-docs
+
+PASO 1 · Conseguir el token
+POST http://localhost:3000/api/auth/login
+Body (raw JSON):
+{
+  "email": "ruben@clubreferee.es",
+  "password": "<la ADMIN_PASSWORD de tu .env>"
+}
+  → 200  { "msg": "Bienvenido, Rubén", "token": "eyJhbGciOi...", "admin": {...} }
+  Copia el valor de "token" (sin comillas). Dura 8 horas.
+
+PASO 2 · Ponerlo en Postman (una sola vez para todo)
+  Opción cómoda: en la COLECCIÓN → pestaña Authorization
+      Auth Type: Bearer Token  →  Token: pega el token
+  y en cada petición deja Authorization en "Inherit auth from parent".
+  (Postman manda solo la cabecera  Authorization: Bearer eyJhbGciOi...)
+
+  Opción manual, petición a petición: pestaña Headers
+      Key: Authorization     Value: Bearer eyJhbGciOi...
+      (con la palabra Bearer, un espacio y el token)
+
+ERRORES DEL LOGIN
+  - Password mala o email que no existe → 401 "Email o contraseña incorrectos"
+    (el mismo mensaje en los dos casos, a propósito)
+  - Body vacío o email mal escrito     → 400 con la lista de errores
+
+ERRORES DEL TOKEN (prueba cualquier GET, p.ej. /api/arbitros)
+  - Sin cabecera Authorization          → 401 "Acceso denegado: falta el token..."
+  - "Basic xxx" o sin la palabra Bearer → 401 "Acceso denegado: falta el token..."
+  - Token cambiado aunque sea 1 letra   → 401 "Token no válido"
+  - Token de hace más de 8 h            → 401 "La sesión ha caducado..."
+    → vuelve a hacer el PASO 1 y cambia el token en la colección.
+
+id_admin EN LAS DESIGNACIONES
+  Ya NO se manda en el body. Al crear una designación (POST), el servidor
+  guarda el id_admin del token. Aunque mandes "id_admin": 99, guarda el tuyo (1).
+
+
+==========================================================================
+  1. ÁRBITROS  ·  /api/arbitros
+==========================================================================
+
+--------------------------------------------------------------------------
+1.1  LISTAR CON PAGINACIÓN (GET)
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/arbitros
+  → 200  page 1, limit 10 (valores por defecto)
+         { page, limit, total, totalPages, arbitros: [...] }
+
+GET http://localhost:3000/api/arbitros?page=1&limit=2
+  → 200  2 árbitros, totalPages: 2
+
+GET http://localhost:3000/api/arbitros?page=2&limit=2
+  → 200  los 2 siguientes (offset = (2-1)*2 = 2)
+
+GET http://localhost:3000/api/arbitros?page=50&limit=2
+  → 200  arbitros: []  (página que no existe: lista vacía, no es error)
+
+GET http://localhost:3000/api/arbitros?page=0
+  → 400  "page debe ser un entero mayor o igual que 1"
+
+GET http://localhost:3000/api/arbitros?limit=500
+  → 400  "limit debe ser un entero entre 1 y 100"
+
+GET http://localhost:3000/api/arbitros?page=abc
+  → 400
+
+--------------------------------------------------------------------------
+1.2  OBTENER UNO (GET /:id)
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/arbitros/1
+  → 200  Andrea Martín
+
+GET http://localhost:3000/api/arbitros/9999
+  → 404  "Árbitro no encontrado"
+
+GET http://localhost:3000/api/arbitros/abc
+  → 400  "El id debe ser un número entero positivo"
+
+GET http://localhost:3000/api/arbitros/-3
+  → 400
+
+--------------------------------------------------------------------------
+1.3  CREAR (POST)
+--------------------------------------------------------------------------
+
+POST http://localhost:3000/api/arbitros
+
+▸ Completo  → 201  (apunta el id que devuelve)
+{
+  "nombre": "Prueba",
+  "apellidos": "Postman",
+  "telefono": "611222333",
+  "email": "prueba@mail.com",
+  "municipio": "Getafe",
+  "tiene_coche": true,
+  "activo": true
+}
+
+▸ Solo los obligatorios  → 201
+  (tiene_coche = false y activo = true por defecto; email y municipio = null)
+{
+  "nombre": "Mínimo",
+  "apellidos": "Postman",
+  "telefono": "622333444"
+}
+
+▸ Email vacío  → 201  (se guarda como null, no como "")
+{
+  "nombre": "Sin",
+  "apellidos": "Email",
+  "telefono": "633444555",
+  "email": ""
+}
+
+▸ Body vacío  → 400  (faltan nombre, apellidos y teléfono)
+{}
+
+▸ Teléfono mal  → 400  "El teléfono debe tener 9 dígitos y empezar por 6, 7, 8 o 9"
+{
+  "nombre": "Mal",
+  "apellidos": "Telefono",
+  "telefono": "12345"
+}
+
+▸ Email mal  → 400  "El email no tiene un formato válido"
+{
+  "nombre": "Mal",
+  "apellidos": "Email",
+  "telefono": "644555666",
+  "email": "esto-no-es-un-email"
+}
+
+▸ tiene_coche como texto  → 400  "tiene_coche debe ser true o false"
+{
+  "nombre": "Mal",
+  "apellidos": "Coche",
+  "telefono": "655666777",
+  "tiene_coche": "si"
+}
+
+▸ Teléfono repetido  → 409  "Ya existe un árbitro con ese teléfono o email"
+  (600111222 es el de Andrea; lo para el UNIQUE de la BD, código 23505)
+{
+  "nombre": "Duplicado",
+  "apellidos": "Telefono",
+  "telefono": "600111222"
+}
+
+▸ Email repetido  → 409
+{
+  "nombre": "Duplicado",
+  "apellidos": "Email",
+  "telefono": "666777888",
+  "email": "andrea@mail.com"
+}
+
+--------------------------------------------------------------------------
+1.4  ACTUALIZAR (PUT /:id)
+--------------------------------------------------------------------------
+Recuerda: PUT sustituye el árbitro entero. Manda todos los campos.
+Cambia <ID> por el id que te devolvió el primer POST.
+
+PUT http://localhost:3000/api/arbitros/<ID>  → 200  "Árbitro actualizado"
+{
+  "nombre": "Prueba",
+  "apellidos": "Editado",
+  "telefono": "611222333",
+  "email": "prueba.editada@mail.com",
+  "municipio": "Leganés",
+  "tiene_coche": false,
+  "activo": false
+}
+
+PUT http://localhost:3000/api/arbitros/9999  → 404
+{
+  "nombre": "No",
+  "apellidos": "Existe",
+  "telefono": "611222333"
+}
+
+PUT http://localhost:3000/api/arbitros/abc  → 400
+(con cualquier body)
+
+PUT http://localhost:3000/api/arbitros/<ID>  → 400  (falta teléfono)
+{
+  "nombre": "Sin",
+  "apellidos": "Telefono"
+}
+
+--------------------------------------------------------------------------
+1.5  BORRAR (DELETE /:id)
+--------------------------------------------------------------------------
+
+DELETE http://localhost:3000/api/arbitros/<ID>
+  → 200  (borra uno de los que creaste tú)
+
+DELETE http://localhost:3000/api/arbitros/<ID>   (otra vez el mismo)
+  → 404  "Árbitro no encontrado"
+
+DELETE http://localhost:3000/api/arbitros/abc
+  → 400
+
+DELETE http://localhost:3000/api/arbitros/1
+  → 409  "No se puede borrar: el árbitro tiene designaciones. Márcalo como inactivo"
+  (Andrea tiene designaciones: lo impide el ON DELETE RESTRICT, código 23001.
+   Si un árbitro real NO tuviera designaciones, se borraría de verdad,
+   así que prueba el 409 solo con uno que sepas que tiene.)
+
+Al terminar: borra también "Mínimo Postman" y "Sin Email" con su id.
+
+
+==========================================================================
+  2. COMPETICIONES  ·  /api/competiciones
+==========================================================================
+
+--------------------------------------------------------------------------
+2.1  LISTAR (GET)  — sin paginación
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/competiciones
+  → 200  array con las 3 competiciones, ordenadas por temporada y nombre
+
+--------------------------------------------------------------------------
+2.2  OBTENER UNA (GET /:id)
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/competiciones/1
+  → 200  Liga Moralzarzal
+
+GET http://localhost:3000/api/competiciones/9999
+  → 404  "Competición no encontrada"
+
+GET http://localhost:3000/api/competiciones/abc
+  → 400
+
+--------------------------------------------------------------------------
+2.3  CREAR (POST)
+--------------------------------------------------------------------------
+
+POST http://localhost:3000/api/competiciones
+
+▸ Completa  → 201  (apunta el id)
+{
+  "nombre": "Liga Prueba Postman",
+  "tipo": "liga",
+  "temporada": "2026-2027"
+}
+
+▸ Torneo con un solo año  → 201
+{
+  "nombre": "Torneo Navidad Postman",
+  "tipo": "torneo",
+  "temporada": "2026"
+}
+
+▸ Tipo en mayúsculas y con espacios  → 201  (se guarda "torneo")
+{
+  "nombre": "Torneo Mayúsculas",
+  "tipo": "  TORNEO  ",
+  "temporada": "2027"
+}
+
+▸ Body vacío  → 201  (todo es opcional: tipo = "liga", el resto null)
+{}
+
+▸ Tipo no permitido  → 400  "El tipo debe ser: liga o torneo"
+{
+  "nombre": "Copa",
+  "tipo": "copa"
+}
+
+▸ Temporada con formato mal  → 400
+  "La temporada debe ser un año (2026) o dos seguidos (2026-2027)"
+{
+  "nombre": "Mal formato",
+  "temporada": "26/27"
+}
+
+▸ Temporada con años no seguidos  → 400
+  "El segundo año de la temporada debe ser el siguiente al primero"
+{
+  "nombre": "Años saltados",
+  "temporada": "2026-2030"
+}
+
+▸ Nombre demasiado largo (más de 100 caracteres)  → 400
+{
+  "nombre": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+}
+
+--------------------------------------------------------------------------
+2.4  ACTUALIZAR (PUT /:id)
+--------------------------------------------------------------------------
+Cambia <ID> por el id de "Liga Prueba Postman".
+
+PUT http://localhost:3000/api/competiciones/<ID>  → 200  "Competición actualizada"
+{
+  "nombre": "Liga Prueba Postman EDITADA",
+  "tipo": "torneo",
+  "temporada": "2027-2028"
+}
+
+PUT http://localhost:3000/api/competiciones/<ID>  → 200
+  Sin "tipo": vuelve a "liga". Es la semántica de PUT (sustituye todo).
+{
+  "nombre": "Liga Prueba Postman",
+  "temporada": "2027"
+}
+
+PUT http://localhost:3000/api/competiciones/9999  → 404
+{
+  "nombre": "No existe"
+}
+
+PUT http://localhost:3000/api/competiciones/abc  → 400
+
+PUT http://localhost:3000/api/competiciones/<ID>  → 400
+{
+  "tipo": "copa"
+}
+
+--------------------------------------------------------------------------
+2.5  BORRAR (DELETE /:id)
+--------------------------------------------------------------------------
+⚠ Solo con las que hayas creado tú. Las 1, 2 y 3 NO.
+
+DELETE http://localhost:3000/api/competiciones/<ID>
+  → 200  "Competición borrada junto con sus sedes, turnos y designaciones"
+
+DELETE http://localhost:3000/api/competiciones/<ID>   (otra vez)
+  → 404
+
+DELETE http://localhost:3000/api/competiciones/abc
+  → 400
+
+Al terminar: borra todas las competiciones de prueba que creaste
+y comprueba con GET /api/competiciones que vuelven a ser 3.
+
+
+==========================================================================
+  3. SEDES  ·  /api/sedes
+==========================================================================
+Datos actuales: sedes 1 y 2 (competición 1), 3 (competición 2), 4 (competición 3).
+⚠ Borrar una sede real se lleva en CASCADA sus turnos y designaciones.
+  Borra solo las que crees tú.
+
+--------------------------------------------------------------------------
+3.1  LISTAR (GET) con filtro opcional por competición
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/sedes
+  → 200  todas, ordenadas por municipio y nombre
+
+GET http://localhost:3000/api/sedes?competicion=1
+  → 200  solo las 2 de la Liga Moralzarzal
+
+GET http://localhost:3000/api/sedes?competicion=99
+  → 200  []  (no hay sedes: lista vacía, no es error)
+
+GET http://localhost:3000/api/sedes?competicion=abc
+  → 400  "competicion debe ser un entero positivo"
+
+--------------------------------------------------------------------------
+3.2  OBTENER UNA (GET /:id)
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/sedes/1      → 200
+GET http://localhost:3000/api/sedes/9999   → 404  "Sede no encontrada"
+GET http://localhost:3000/api/sedes/abc    → 400
+
+--------------------------------------------------------------------------
+3.3  CREAR (POST)
+--------------------------------------------------------------------------
+
+POST http://localhost:3000/api/sedes
+
+▸ Completa  → 201  (apunta el id)
+{
+  "nombre": "Sede Prueba Postman",
+  "direccion": "C/ Mayor, 1",
+  "municipio": "Getafe",
+  "num_campos": 3,
+  "id_competicion": 1
+}
+
+▸ Solo obligatorios  → 201  (num_campos = 1, direccion y municipio = null)
+{
+  "nombre": "Sede Mínima",
+  "id_competicion": 2
+}
+
+▸ Competición que no existe  → 400  "La competición indicada no existe"
+  (el validador lo deja pasar porque es un número válido;
+   lo para la FK de la BD, código 23503)
+{
+  "nombre": "Sede Fantasma",
+  "id_competicion": 999
+}
+
+▸ Sin nombre  → 400  "El nombre es obligatorio"
+{
+  "id_competicion": 1
+}
+
+▸ Sin competición  → 400  "La competición es obligatoria"
+{
+  "nombre": "Sede Sin Competición"
+}
+
+▸ num_campos 0  → 400  "num_campos debe ser un entero mayor que 0"
+{
+  "nombre": "Sede Cero",
+  "id_competicion": 1,
+  "num_campos": 0
+}
+
+--------------------------------------------------------------------------
+3.4  ACTUALIZAR (PUT /:id)
+--------------------------------------------------------------------------
+
+PUT http://localhost:3000/api/sedes/<ID>  → 200  (la cambia a la competición 2)
+{
+  "nombre": "Sede Prueba Postman EDITADA",
+  "direccion": "C/ Mayor, 2",
+  "municipio": "Leganés",
+  "num_campos": 2,
+  "id_competicion": 2
+}
+
+PUT http://localhost:3000/api/sedes/<ID>  → 400  "La competición indicada no existe"
+{
+  "nombre": "X",
+  "id_competicion": 999
+}
+
+PUT http://localhost:3000/api/sedes/9999  → 404
+{
+  "nombre": "X",
+  "id_competicion": 1
+}
+
+PUT http://localhost:3000/api/sedes/abc   → 400
+
+--------------------------------------------------------------------------
+3.5  BORRAR (DELETE /:id)
+--------------------------------------------------------------------------
+
+DELETE http://localhost:3000/api/sedes/<ID>
+  → 200  "Sede borrada junto con sus turnos y designaciones"
+
+DELETE http://localhost:3000/api/sedes/<ID>   (otra vez)  → 404
+DELETE http://localhost:3000/api/sedes/abc                 → 400
+
+Al terminar: GET /api/sedes debe volver a dar 4 sedes.
+
+
+==========================================================================
+  3b. TURNOS  ·  /api/turnos
+==========================================================================
+Datos actuales: turnos 1 a 4 (sedes 1, 2, 3 y 4). El 4 cruza la medianoche.
+Fechas: se mandan como "2026-12-20T09:00" y se devuelven tal cual
+están en la BD: "2026-12-20 09:00:00" (sin cambio de zona horaria).
+⚠ Borrar un turno real se lleva en CASCADA sus designaciones.
+
+--------------------------------------------------------------------------
+LISTAR (GET) con filtro opcional por sede
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/turnos          → 200  todos, ordenados por inicio
+GET http://localhost:3000/api/turnos?sede=4   → 200  solo el turno 4
+GET http://localhost:3000/api/turnos?sede=99  → 200  []
+GET http://localhost:3000/api/turnos?sede=abc → 400
+
+GET http://localhost:3000/api/turnos/1        → 200
+GET http://localhost:3000/api/turnos/9999     → 404  "Turno no encontrado"
+GET http://localhost:3000/api/turnos/abc      → 400
+
+--------------------------------------------------------------------------
+CREAR (POST)
+--------------------------------------------------------------------------
+
+POST http://localhost:3000/api/turnos
+
+▸ Completo  → 201  (apunta el id)
+{
+  "inicio": "2026-12-20T09:00",
+  "fin": "2026-12-20T14:00",
+  "campo": "Campo Prueba",
+  "n_partidos": 5,
+  "id_sede": 1
+}
+
+▸ Cruza la medianoche, solo obligatorios  → 201  (campo y n_partidos = null)
+{
+  "inicio": "2026-12-20T22:00",
+  "fin": "2026-12-21T02:00",
+  "id_sede": 2
+}
+
+▸ Fin antes que inicio  → 400  "El fin del turno debe ser posterior al inicio"
+{
+  "inicio": "2026-12-20T14:00",
+  "fin": "2026-12-20T09:00",
+  "id_sede": 1
+}
+
+▸ Fin igual a inicio  → 400  (mismo mensaje: tiene que ser estrictamente posterior)
+{
+  "inicio": "2026-12-20T09:00",
+  "fin": "2026-12-20T09:00",
+  "id_sede": 1
+}
+
+▸ Sin inicio  → 400  "La fecha y hora de inicio es obligatoria"
+{
+  "fin": "2026-12-20T14:00",
+  "id_sede": 1
+}
+
+▸ Fecha que no es fecha  → 400  "inicio debe ser una fecha válida (ej. 2026-12-13T09:00)"
+{
+  "inicio": "mañana",
+  "fin": "2026-12-20T14:00",
+  "id_sede": 1
+}
+
+▸ Sede que no existe  → 400  "La sede indicada no existe"  (FK, código 23503)
+{
+  "inicio": "2026-12-20T09:00",
+  "fin": "2026-12-20T14:00",
+  "id_sede": 999
+}
+
+▸ n_partidos 0  → 400  "n_partidos debe ser un entero mayor que 0"
+{
+  "inicio": "2026-12-20T09:00",
+  "fin": "2026-12-20T14:00",
+  "id_sede": 1,
+  "n_partidos": 0
+}
+
+--------------------------------------------------------------------------
+ACTUALIZAR (PUT /:id)  y  BORRAR (DELETE /:id)
+--------------------------------------------------------------------------
+
+PUT http://localhost:3000/api/turnos/<ID>  → 200  (cambia horario y sede)
+{
+  "inicio": "2026-12-20T10:00",
+  "fin": "2026-12-20T15:30",
+  "campo": "Campo 3",
+  "n_partidos": 6,
+  "id_sede": 3
+}
+
+PUT http://localhost:3000/api/turnos/9999  → 404   (con un body válido)
+PUT http://localhost:3000/api/turnos/abc   → 400
+
+DELETE http://localhost:3000/api/turnos/<ID>  → 200  "Turno borrado junto con sus designaciones"
+DELETE http://localhost:3000/api/turnos/<ID>  → 404  (otra vez)
+DELETE http://localhost:3000/api/turnos/abc   → 400
+
+Al terminar: GET /api/turnos debe volver a dar 4 turnos.
+
+
+==========================================================================
+  3c. DESIGNACIONES  ·  /api/designaciones
+==========================================================================
+Datos actuales: designaciones 1 a 5 en los turnos 1, 2 y 3.
+El turno 4 NO tiene designaciones: úsalo para las pruebas.
+Reglas que se prueban aquí:
+  - Un árbitro no puede estar dos veces en el mismo turno   → 409
+  - Un rol (Árbitro 1 / Árbitro 2) solo una vez por turno,
+    sin contar las rechazadas (índice parcial)              → 409
+  - Si se rechaza, el motivo es obligatorio                  → 400
+  - El estado solo se cambia con PATCH /:id/estado
+
+--------------------------------------------------------------------------
+LISTAR Y OBTENER (GET)
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/designaciones           → 200  las 5
+GET http://localhost:3000/api/designaciones?turno=1   → 200  2 (Árbitro 1 y Árbitro 2)
+GET http://localhost:3000/api/designaciones?turno=4   → 200  []
+GET http://localhost:3000/api/designaciones?turno=abc → 400
+GET http://localhost:3000/api/designaciones/1         → 200
+GET http://localhost:3000/api/designaciones/9999      → 404  "Designación no encontrada"
+
+--------------------------------------------------------------------------
+CREAR (POST)  — siempre empieza en estado "sin_avisar"
+--------------------------------------------------------------------------
+
+POST http://localhost:3000/api/designaciones
+
+▸ Árbitro 2 en el turno 4  → 201  (rol "Árbitro 1" por defecto) · apunta el id = <A>
+{
+  "id_turno": 4,
+  "id_arbitro": 2,
+  "hora_llegada": "21:30"
+}
+
+▸ El mismo árbitro otra vez en el turno 4  → 409  "Ese árbitro ya está designado en este turno"
+{
+  "id_turno": 4,
+  "id_arbitro": 2,
+  "rol": "Árbitro 2"
+}
+
+▸ Otro árbitro con el rol ya cubierto  → 409  "Ese rol ya está cubierto en este turno"
+{
+  "id_turno": 4,
+  "id_arbitro": 3,
+  "rol": "Árbitro 1"
+}
+
+▸ Otro árbitro como Árbitro 2  → 201  · apunta el id = <B>
+{
+  "id_turno": 4,
+  "id_arbitro": 3,
+  "rol": "Árbitro 2"
+}
+
+▸ Turno que no existe  → 400  "El turno indicado no existe"
+{
+  "id_turno": 999,
+  "id_arbitro": 1
+}
+
+▸ Árbitro que no existe  → 400  "El árbitro indicado no existe"
+  (en el turno 2, donde el rol Árbitro 2 está libre: si el rol estuviera
+   ocupado saldría antes el 409, porque PostgreSQL comprueba el UNIQUE primero)
+{
+  "id_turno": 2,
+  "id_arbitro": 999,
+  "rol": "Árbitro 2"
+}
+
+▸ Rol no permitido  → 400  "El rol debe ser: Árbitro 1 o Árbitro 2"
+{
+  "id_turno": 4,
+  "id_arbitro": 1,
+  "rol": "Árbitro 3"
+}
+
+▸ Hora imposible  → 400  "hora_llegada debe tener formato HH:MM (ej. 09:30)"
+{
+  "id_turno": 4,
+  "id_arbitro": 1,
+  "hora_llegada": "25:00"
+}
+
+▸ Body vacío  → 400  (faltan turno y árbitro)
+{}
+
+--------------------------------------------------------------------------
+CAMBIAR ESTADO (PATCH /:id/estado)
+--------------------------------------------------------------------------
+
+PATCH http://localhost:3000/api/designaciones/<A>/estado  → 200  "Designación marcada como avisada"
+{ "estado": "avisada" }
+
+PATCH .../<A>/estado  → 400  "Si la designación se rechaza, el motivo es obligatorio"
+{ "estado": "rechazada" }
+
+PATCH .../<A>/estado  → 400  (un motivo de solo espacios tampoco vale)
+{ "estado": "rechazada", "motivo_rechazo": "   " }
+
+PATCH .../<A>/estado  → 200  rechazada, motivo guardado
+{ "estado": "rechazada", "motivo_rechazo": "Tengo un examen" }
+
+Ahora el rol "Árbitro 1" del turno 4 queda LIBRE (las rechazadas no cuentan):
+POST http://localhost:3000/api/designaciones  → 201  · apunta el id = <C>
+{ "id_turno": 4, "id_arbitro": 4, "rol": "Árbitro 1" }
+
+PATCH .../<A>/estado  → 409  "Ese rol ya está cubierto en este turno"
+  (no puede "resucitar": su rol ya lo tiene otro)
+{ "estado": "sin_avisar" }
+
+PATCH .../<B>/estado  → 200  (se guarda "confirmada"; el motivo se ignora y queda null)
+{ "estado": "CONFIRMADA", "motivo_rechazo": "esto no se guarda" }
+
+PATCH .../<B>/estado  → 400  "El estado debe ser: sin_avisar, avisada, confirmada, rechazada"
+{ "estado": "cancelada" }
+
+PATCH http://localhost:3000/api/designaciones/9999/estado  → 404
+PATCH http://localhost:3000/api/designaciones/abc/estado   → 400
+
+--------------------------------------------------------------------------
+EDITAR (PUT /:id)  — turno, árbitro, rol y hora de llegada (no el estado)
+--------------------------------------------------------------------------
+
+PUT http://localhost:3000/api/designaciones/<B>  → 200
+{ "id_turno": 4, "id_arbitro": 3, "rol": "Árbitro 2", "hora_llegada": "21:45" }
+
+PUT .../<B>  → 409  "Ese árbitro ya está designado en este turno"  (el 4 ya está)
+{ "id_turno": 4, "id_arbitro": 4, "rol": "Árbitro 2" }
+
+PUT http://localhost:3000/api/designaciones/9999  → 404
+{ "id_turno": 4, "id_arbitro": 3 }
+
+--------------------------------------------------------------------------
+BORRAR (DELETE /:id)
+--------------------------------------------------------------------------
+
+DELETE http://localhost:3000/api/designaciones/<A>   → 200  "Designación borrada"
+DELETE http://localhost:3000/api/designaciones/<B>   → 200
+DELETE http://localhost:3000/api/designaciones/<C>   → 200
+DELETE http://localhost:3000/api/designaciones/<A>   → 404  (otra vez)
+DELETE http://localhost:3000/api/designaciones/abc   → 400
+
+Al terminar: GET /api/designaciones debe volver a dar 5.
+
+Y ahora sí se puede probar el 409 de borrar un árbitro con designaciones:
+DELETE http://localhost:3000/api/arbitros/1
+  → 409  "No se puede borrar: el árbitro tiene designaciones. Márcalo como inactivo"
+
+
+==========================================================================
+  4. VISTA: DESIGNACIONES DE UN ÁRBITRO  ·  /api/arbitros/:id/designaciones
+     ✅ IMPLEMENTADA
+==========================================================================
+Respuesta: { arbitro: {...}, total, designaciones: [ { inicio, fin, sede,
+             municipio, direccion, competicion, rol, estado, ... } ] }
+Es de solo lectura (solo GET): une designaciones + turnos + sedes +
+competiciones para ver la "agenda" de un árbitro.
+
+Datos actuales en la BD (designaciones por árbitro):
+  - Árbitro 1 (Andrea) → 2 designaciones
+  - Árbitro 2 (Sergio) → 1
+  - Árbitro 3 (Lucía)  → 1
+  - Árbitro 4 (Daniel) → 1
+
+--------------------------------------------------------------------------
+4.1  ÁRBITRO CON DESIGNACIONES
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/arbitros/1/designaciones
+  → 200  arbitro: Andrea Martín · designaciones: 2
+         cada una con fecha/hora, sede, municipio, competición, rol y estado
+         (no ids sueltos: para eso sirve el JOIN)
+         ordenadas por fecha, la más próxima primero
+
+GET http://localhost:3000/api/arbitros/2/designaciones
+  → 200  1 designación (Sergio, estado "rechazada")
+
+--------------------------------------------------------------------------
+4.2  ÁRBITRO SIN DESIGNACIONES  → lista vacía, NO 404
+--------------------------------------------------------------------------
+Ahora mismo los 4 árbitros tienen alguna, así que crea uno de prueba:
+
+POST http://localhost:3000/api/arbitros   → 201  (apunta el id)
+{
+  "nombre": "Sin",
+  "apellidos": "Partidos",
+  "telefono": "699888777"
+}
+
+GET http://localhost:3000/api/arbitros/<ID>/designaciones
+  → 200  arbitro: Sin Partidos · designaciones: []
+
+DELETE http://localhost:3000/api/arbitros/<ID>   → 200  (limpieza)
+
+--------------------------------------------------------------------------
+4.3  ERRORES
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/arbitros/9999/designaciones
+  → 404  "Árbitro no encontrado"
+  (diferencia clave para la defensa: el árbitro NO existe → 404;
+   existe pero no tiene designaciones → 200 con [])
+
+GET http://localhost:3000/api/arbitros/abc/designaciones
+  → 400  "El id debe ser un número entero positivo"  (validateId)
+
+GET http://localhost:3000/api/arbitros/0/designaciones
+  → 400
+
+--------------------------------------------------------------------------
+4.4  COMPROBAR QUE EL JOIN CUADRA
+--------------------------------------------------------------------------
+Compara a mano una designación de la vista con los CRUD:
+  1. En la vista de Andrea, mira la sede y la competición de una designación.
+  2. GET /api/sedes?competicion=<id de esa competición>
+     → esa sede tiene que aparecer en la lista.
+  Si coincide, los JOIN están bien encadenados.
+
+
+==========================================================================
+  5. VISTA: COMPETICIÓN CON SUS SEDES  ·  /api/competiciones/:id/sedes
+==========================================================================
+Respuesta: { id_competicion, nombre, tipo, temporada, total_sedes,
+             sedes: [ { id_sede, nombre, direccion, municipio, num_campos } ] }
+
+GET http://localhost:3000/api/competiciones/1/sedes
+  → 200  Liga Moralzarzal · 2 sedes (Santa Ana y Los Rosales)
+
+GET http://localhost:3000/api/competiciones/2/sedes
+  → 200  Liga Corredor del Henares · 1 sede
+
+▸ Competición SIN sedes → 200 con sedes: []  (gracias al LEFT JOIN)
+  POST http://localhost:3000/api/competiciones   { "nombre": "Temporal" }  → apunta el id
+  GET  http://localhost:3000/api/competiciones/<ID>/sedes  → 200  total_sedes: 0, sedes: []
+  DELETE http://localhost:3000/api/competiciones/<ID>      → 200  (limpieza)
+
+GET http://localhost:3000/api/competiciones/999/sedes  → 404  "Competición no encontrada"
+GET http://localhost:3000/api/competiciones/abc/sedes  → 400
+
+
+==========================================================================
+  6. VISTA: DESIGNACIONES CON FILTROS Y PAGINACIÓN
+     /api/designaciones/detalle
+==========================================================================
+JOIN de 5 tablas: cada fila trae turno (inicio, fin, campo), sede, municipio,
+competición y árbitro (nombre completo y teléfono). Ordenadas por fecha.
+Filtros opcionales y COMBINABLES: fecha, competicion, sede, estado, arbitro.
+Paginación: page (por defecto 1) y limit (por defecto 10, máximo 100).
+Respuesta: { page, limit, total, totalPages, filtros, designaciones: [...] }
+
+--------------------------------------------------------------------------
+SIN FILTROS Y PAGINACIÓN
+--------------------------------------------------------------------------
+
+GET http://localhost:3000/api/designaciones/detalle
+  → 200  total 5, totalPages 1
+
+GET http://localhost:3000/api/designaciones/detalle?limit=2&page=1
+  → 200  total 5, totalPages 3, 2 filas (#1 y #2)
+
+GET http://localhost:3000/api/designaciones/detalle?limit=2&page=3
+  → 200  1 fila (#5)
+
+--------------------------------------------------------------------------
+FILTROS
+--------------------------------------------------------------------------
+
+GET .../detalle?fecha=2026-12-05        → 200  total 3 (las del sábado 5)
+GET .../detalle?estado=sin_avisar       → 200  total 3
+GET .../detalle?competicion=1           → 200  total 3 (Liga Moralzarzal)
+GET .../detalle?sede=3                  → 200  total 2
+GET .../detalle?arbitro=1               → 200  total 2 (Andrea)
+
+▸ Combinados (se suman con AND), estado en mayúsculas también vale:
+GET .../detalle?fecha=2026-12-05&estado=SIN_AVISAR
+  → 200  total 2  ·  "filtros": { "fecha": "2026-12-05", "estado": "sin_avisar" }
+
+GET .../detalle?fecha=2027-01-01        → 200  total 0, designaciones: []
+
+--------------------------------------------------------------------------
+ERRORES
+--------------------------------------------------------------------------
+
+GET .../detalle?fecha=05/12/2026        → 400  "fecha debe tener formato YYYY-MM-DD"
+GET .../detalle?fecha=2026-02-30        → 400  (fecha imposible)
+GET .../detalle?estado=cancelada        → 400
+GET .../detalle?limit=500               → 400  "limit debe ser un entero entre 1 y 100"
+GET .../detalle?estado=x' OR 1=1        → 400  (intento de inyección SQL: lo para el isIn,
+                                                y aunque pasara, el valor va en $n, no en el SQL)
+
+▸ El CRUD sigue funcionando: GET http://localhost:3000/api/designaciones/1 → 200
+  (/detalle está definida ANTES que /:id en las rutas)
+
+
+==========================================================================
+  RESUMEN DE CÓDIGOS
+==========================================================================
+  200  OK (GET, PUT, DELETE correctos)
+  201  Creado (POST correcto)
+  400  Datos no válidos (lo para el validador, o un CHECK de la BD)
+  404  No existe ese id, o ruta que no existe
+  409  Conflicto: duplicado (UNIQUE) o borrado bloqueado (RESTRICT)
+  500  Error inesperado del servidor (mira la terminal)
