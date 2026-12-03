@@ -127,6 +127,50 @@ const deleteSede = `
   WHERE id_sede = $1
   RETURNING *;`;
 
+// ==================== TURNOS ====================
+
+/** Lista todos los turnos, del más próximo al más lejano. */
+const getAllTurnos = `
+  SELECT id_turno, inicio, fin, campo, n_partidos, id_sede
+  FROM turnos
+  ORDER BY inicio, id_turno;`;
+
+/** Lista los turnos de una sede. $1 = id_sede */
+const getTurnosBySede = `
+  SELECT id_turno, inicio, fin, campo, n_partidos, id_sede
+  FROM turnos
+  WHERE id_sede = $1
+  ORDER BY inicio, id_turno;`;
+
+/** Obtiene un turno por su id. $1 = id_turno */
+const getTurnoById = `
+  SELECT id_turno, inicio, fin, campo, n_partidos, id_sede
+  FROM turnos
+  WHERE id_turno = $1;`;
+
+/** Crea un turno. $1..$5 = inicio, fin, campo, n_partidos, id_sede */
+const createTurno = `
+  INSERT INTO turnos (inicio, fin, campo, n_partidos, id_sede)
+  VALUES ($1, $2, $3, $4, $5)
+  RETURNING id_turno, inicio, fin, campo, n_partidos, id_sede;`;
+
+/** Actualiza todos los campos de un turno. $1..$5 = campos, $6 = id_turno */
+const updateTurno = `
+  UPDATE turnos
+  SET inicio = $1,
+      fin = $2,
+      campo = $3,
+      n_partidos = $4,
+      id_sede = $5
+  WHERE id_turno = $6
+  RETURNING id_turno, inicio, fin, campo, n_partidos, id_sede;`;
+
+/** Borra un turno (y en cascada sus designaciones). $1 = id_turno */
+const deleteTurno = `
+  DELETE FROM turnos
+  WHERE id_turno = $1
+  RETURNING id_turno, inicio, fin, campo, n_partidos, id_sede;`;
+
 module.exports = {
   // Árbitros
   getAllArbitros,
@@ -148,4 +192,11 @@ module.exports = {
   createSede,
   updateSede,
   deleteSede,
+  // Turnos
+  getAllTurnos,
+  getTurnosBySede,
+  getTurnoById,
+  createTurno,
+  updateTurno,
+  deleteTurno,
 };

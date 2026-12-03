@@ -2,8 +2,13 @@
  * @file Conexión a PostgreSQL mediante un Pool de `pg`.
  * Los datos de conexión se leen del fichero .env.
  */
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
 require('dotenv').config();
+
+// Las columnas timestamp (código 1114) se devuelven como texto tal cual están en la BD
+// ("2026-12-05 10:00:00"). Sin esto, pg las convierte a Date y al pasarlas a JSON
+// salen en UTC (09:00Z), una o dos horas menos que la hora real del turno.
+types.setTypeParser(1114, (valor) => valor);
 
 const pool = new Pool({
   user: process.env.PG_USER,

@@ -25,10 +25,12 @@ app.use(cors());
 const arbitrosRoutes = require('./routes/arbitros.routes');
 const competicionesRoutes = require('./routes/competiciones.routes');
 const sedesRoutes = require('./routes/sedes.routes');
+const turnosRoutes = require('./routes/turnos.routes');
 
 app.use('/api/arbitros', arbitrosRoutes);
 app.use('/api/competiciones', competicionesRoutes);
 app.use('/api/sedes', sedesRoutes);
+app.use('/api/turnos', turnosRoutes);
 
 // GET http://localhost:3000/api
 app.get('/api', (req, res) => {
