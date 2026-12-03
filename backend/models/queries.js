@@ -232,6 +232,32 @@ const deleteDesignacion = `
   WHERE id_designacion = $1
   RETURNING *;`;
 
+// ==================== ADMINS ====================
+
+/**
+ * Crea el admin o, si ya existe un admin con ese email, le actualiza nombre y contraseña.
+ * ON CONFLICT (email) aprovecha el UNIQUE del email: así el seeder se puede ejecutar
+ * varias veces sin duplicar al admin (es idempotente).
+ * EXCLUDED es la fila que se intentaba insertar.
+ * $1 = nombre, $2 = email, $3 = hash de la contraseña
+ */
+const upsertAdmin = `
+  INSERT INTO admins (nombre, email, password)
+  VALUES ($1, $2, $3)
+  ON CONFLICT (email)
+  DO UPDATE SET nombre = EXCLUDED.nombre, password = EXCLUDED.password
+  RETURNING id_admin, nombre, email;`;
+
+/**
+ * Busca un admin por email para el login. Es la ÚNICA consulta que devuelve el hash
+ * de la contraseña: el controlador lo usa para comparar y nunca lo envía al cliente.
+ * $1 = email
+ */
+const getAdminByEmail = `
+  SELECT id_admin, nombre, email, password
+  FROM admins
+  WHERE email = $1;`;
+
 // ==================== VISTAS CON JOIN ====================
 
 /**
@@ -319,6 +345,9 @@ module.exports = {
   updateDesignacion,
   updateEstadoDesignacion,
   deleteDesignacion,
+  // Admins
+  upsertAdmin,
+  getAdminByEmail,
   // Vistas con JOIN
   getCompeticionConSedes,
   SELECT_DESIGNACIONES_DETALLE,

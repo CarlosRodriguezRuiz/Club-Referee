@@ -45,7 +45,7 @@ const getDesignacionById = async (id) => {
  * @param {number} designacion.id_arbitro
  * @param {string} [designacion.rol='Árbitro 1'] - 'Árbitro 1' o 'Árbitro 2'.
  * @param {string} [designacion.hora_llegada] - "HH:MM".
- * @param {number|null} [idAdmin=null] - Admin que la crea. Cuando haya login saldrá del token.
+ * @param {number|null} [idAdmin=null] - Admin que la crea (el controlador lo saca del token).
  * @returns {Promise<Object>} La designación creada.
  */
 const createDesignacion = async ({ id_turno, id_arbitro, rol, hora_llegada }, idAdmin = null) => {

@@ -3,7 +3,7 @@
  * Los datos de conexión se leen del fichero .env.
  */
 const { Pool, types } = require('pg');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 // Las columnas timestamp (código 1114) se devuelven como texto tal cual están en la BD
 // ("2026-12-05 10:00:00"). Sin esto, pg las convierte a Date y al pasarlas a JSON

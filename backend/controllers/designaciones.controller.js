@@ -87,14 +87,15 @@ const getDesignacionById = async (req, res) => {
 /**
  * POST /api/designaciones
  * Crea una designación en estado 'sin_avisar'.
- * id_admin queda a null hasta que exista el login (entonces saldrá del token, nunca del body).
+ * id_admin sale del token (req.admin, lo pone verifiedToken), NUNCA del body:
+ * si viniera del body, cualquiera podría firmar como otro admin.
  * @async
  * @param {import('express').Request} req
  * @param {import('express').Response} res
  */
 const createDesignacion = async (req, res) => {
   try {
-    const designacion = await designacionesModel.createDesignacion(req.body);
+    const designacion = await designacionesModel.createDesignacion(req.body, req.admin.id_admin);
     res.status(201).json({ msg: 'Designación creada', designacion });
   } catch (error) {
     handleDbError(error, res);

@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "test": "jest",
+    "seed": "node seeders/admin.seeder.js",
+    "test": "jest --runInBand",
     "generate-docs": "jsdoc -c jsdoc.json"
   },
   "keywords": [
