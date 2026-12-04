@@ -1,0 +1,91 @@
+@use '../styles/variables' as *;
+
+// Pantalla completa con fondo oscuro y la tarjeta del formulario en el centro
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  background-color: $color-lateral;
+
+  &__tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 380px;
+    padding: 28px 24px;
+    border-radius: $radio;
+    background-color: $color-superficie;
+  }
+
+  &__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  &__titulo {
+    font-size: 24px;
+  }
+
+  &__subtitulo {
+    margin: 0 0 6px;
+    color: $color-texto-suave;
+  }
+
+  &__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+
+    input {
+      padding: 10px 12px;
+      border: 1px solid $color-borde;
+      border-radius: $radio;
+      font: inherit;
+      font-weight: 400;
+
+      &:focus {
+        outline: 2px solid $color-campo;
+        border-color: transparent;
+      }
+    }
+  }
+
+  &__error {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: $radio;
+    color: $color-rechazada;
+    background-color: $color-rechazada-fondo;
+    font-size: 14px;
+  }
+
+  &__boton {
+    padding: 12px;
+    border: 0;
+    border-radius: $radio;
+    color: #fff;
+    background-color: $color-campo;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $color-campo-oscuro;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+}

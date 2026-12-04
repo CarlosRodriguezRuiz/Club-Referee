@@ -1,0 +1,132 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// Móvil: barra superior con el menú en horizontal
+.layout {
+  min-height: 100vh;
+
+  &__lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px;
+    background-color: $color-lateral;
+    color: $color-lateral-texto;
+  }
+
+  &__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    b {
+      display: block;
+      font-family: $fuente-titulos;
+      font-size: 17px;
+    }
+
+    small {
+      color: $color-lateral-suave;
+      font-size: 12px;
+    }
+  }
+
+  &__logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  &__nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  &__enlace {
+    padding: 8px 10px;
+    border-radius: $radio;
+    color: $color-lateral-suave;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      color: $color-lateral-texto;
+      background-color: rgb(255 255 255 / 0.06);
+    }
+
+    &--activo {
+      color: $color-lateral-texto;
+      background-color: rgb(255 255 255 / 0.1);
+      box-shadow: inset 0 -3px 0 $color-tarjeta; // en móvil, la marca amarilla va debajo
+    }
+  }
+
+  // Nombre del admin y botón de salir
+  &__sesion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  &__admin {
+    color: $color-lateral-suave;
+  }
+
+  &__salir {
+    padding: 6px 10px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: $radio;
+    color: $color-lateral-texto;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgb(255 255 255 / 0.1);
+    }
+  }
+
+  &__contenido {
+    padding: 20px 16px;
+  }
+
+  // Escritorio: barra lateral fija a la izquierda y menú en vertical
+  @include escritorio {
+    display: grid;
+    grid-template-columns: $ancho-lateral 1fr;
+
+    &__lateral {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      gap: 24px;
+      padding: 20px 14px;
+    }
+
+    &__nav {
+      flex-direction: column;
+    }
+
+    &__sesion {
+      flex-direction: column;
+      align-items: stretch;
+      margin-top: auto; // empuja el bloque al final de la barra lateral
+    }
+
+    &__enlace {
+      font-size: 15px;
+
+      &--activo {
+        box-shadow: inset 3px 0 0 $color-tarjeta; // en escritorio, a la izquierda
+      }
+    }
+
+    &__contenido {
+      padding: 32px 40px;
+    }
+  }
+}

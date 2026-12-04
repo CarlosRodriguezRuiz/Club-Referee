@@ -1,21 +1,35 @@
-// Colores de Club Referee (los mismos que los mockups)
-$color-campo: #0e5a39;       // verde campo, color principal
-$color-campo-oscuro: #0a472d;
+// Colores de Club Referee (los mismos que el mock)
+$color-campo: #1e7a4f;       // verde campo, color principal
+$color-campo-oscuro: #0e5a39;
 $color-tarjeta: #f2c230;     // amarillo tarjeta, acento
 $color-texto: #12201a;
 $color-texto-suave: #5a6a60;
 $color-fondo: #f1f4f0;
 $color-superficie: #ffffff;
-$color-borde: #d6ded7;
+$color-borde: #d9e0da;
 
-// Estados de una designación
+// Barra lateral (oscura)
+$color-lateral: #08160f;
+$color-lateral-texto: #e7f2eb;
+$color-lateral-suave: #9dbba9;
+
+// Estados de una designación: color del texto y fondo del chip
+$color-sin-avisar: #4f5d66;
+$color-sin-avisar-fondo: #e1e7ea;
+$color-avisada: #8a5e00;
+$color-avisada-fondo: #fbefc4;
 $color-confirmada: #1b7a44;
-$color-pendiente: #8a5e00;
+$color-confirmada-fondo: #dcf0e2;
 $color-rechazada: #bf3a30;
+$color-rechazada-fondo: #f8dfdb;
 
 // Tipografías
 $fuente-titulos: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
 $fuente-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+// Medidas
+$radio: 10px;
+$ancho-lateral: 240px;
 
 // Breakpoints (mobile-first: se diseña para móvil y se amplía)
 $bp-tablet: 768px;

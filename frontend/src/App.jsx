@@ -1,13 +1,33 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Layout from './components/Layout/Layout';
+import RutaProtegida from './components/RutaProtegida/RutaProtegida';
+import LoginPage from './pages/LoginPage';
+import DesignacionesPage from './pages/DesignacionesPage';
+import ArbitrosPage from './pages/ArbitrosPage';
+import CompeticionesPage from './pages/CompeticionesPage';
+import NotFoundPage from './pages/NotFoundPage';
 
-// Las páginas (árbitros, competiciones, designaciones…) se irán añadiendo en src/pages
 function App() {
   return (
-    <main>
-      <Routes>
-        <Route path="/" element={<h1>Club Referee</h1>} />
-      </Routes>
-    </main>
+    <Routes>
+      {/* Pública: fuera del Layout, sin barra lateral */}
+      <Route path="/login" element={<LoginPage />} />
+
+      {/* Panel: protegido. Las rutas hijas se pintan dentro del <Outlet /> del Layout */}
+      <Route
+        element={
+          <RutaProtegida>
+            <Layout />
+          </RutaProtegida>
+        }
+      >
+        <Route path="/" element={<Navigate to="/designaciones" />} />
+        <Route path="designaciones" element={<DesignacionesPage />} />
+        <Route path="arbitros" element={<ArbitrosPage />} />
+        <Route path="competiciones" element={<CompeticionesPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
 
