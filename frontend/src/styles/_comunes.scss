@@ -202,3 +202,11 @@
     gap: 10px;
   }
 }
+
+// ---------- Enlace "← Volver" encima de la cabecera ----------
+.enlace-volver {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  text-decoration: none;
+}

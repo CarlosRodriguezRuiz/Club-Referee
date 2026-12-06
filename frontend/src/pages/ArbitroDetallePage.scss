@@ -11,13 +11,6 @@
     align-items: start;
   }
 
-  &__volver {
-    display: inline-block;
-    margin-bottom: 10px;
-    font-size: 14px;
-    text-decoration: none;
-  }
-
   &__datos {
     display: grid;
     grid-template-columns: auto 1fr;

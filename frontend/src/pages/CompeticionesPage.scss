@@ -1,0 +1,71 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+// Rejilla de tarjetas: 1 columna en móvil, 2 en tablet, 3 en escritorio
+.competiciones {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include escritorio {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__tipo {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+
+    &--liga {
+      color: $color-confirmada;
+      background-color: $color-confirmada-fondo;
+    }
+
+    &--torneo {
+      color: $color-avisada;
+      background-color: $color-avisada-fondo;
+    }
+  }
+
+  &__nombre {
+    font-size: 19px;
+
+    a {
+      color: $color-texto;
+      text-decoration: none;
+
+      &:hover {
+        color: $color-campo;
+      }
+    }
+  }
+
+  &__temporada {
+    margin: 0;
+    color: $color-texto-suave;
+    font-size: 14px;
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto; // los botones siempre abajo, aunque los nombres ocupen distinto
+    padding-top: 10px;
+  }
+}

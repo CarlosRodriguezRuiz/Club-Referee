@@ -7,6 +7,8 @@ import ArbitrosPage from './pages/ArbitrosPage';
 import ArbitroFormPage from './pages/ArbitroFormPage';
 import ArbitroDetallePage from './pages/ArbitroDetallePage';
 import CompeticionesPage from './pages/CompeticionesPage';
+import CompeticionFormPage from './pages/CompeticionFormPage';
+import CompeticionDetallePage from './pages/CompeticionDetallePage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function App() {
@@ -30,6 +32,9 @@ function App() {
         <Route path="arbitros/:id" element={<ArbitroDetallePage />} />
         <Route path="arbitros/:id/editar" element={<ArbitroFormPage />} />
         <Route path="competiciones" element={<CompeticionesPage />} />
+        <Route path="competiciones/nueva" element={<CompeticionFormPage />} />
+        <Route path="competiciones/:id" element={<CompeticionDetallePage />} />
+        <Route path="competiciones/:id/editar" element={<CompeticionFormPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

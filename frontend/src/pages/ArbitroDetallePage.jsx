@@ -26,7 +26,7 @@ function ArbitroDetallePage() {
 
   return (
     <>
-      <Link className="ficha__volver" to="/arbitros">
+      <Link className="enlace-volver" to="/arbitros">
         ← Árbitros
       </Link>
 

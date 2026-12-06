@@ -1,0 +1,77 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.sede {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__nombre {
+    font-size: 17px;
+  }
+
+  &__info,
+  &__vacio {
+    margin: 2px 0 0;
+    color: $color-texto-suave;
+    font-size: 14px;
+  }
+
+  &__turnos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid $color-borde;
+  }
+
+  &__turno {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid $color-borde;
+    font-size: 14px;
+
+    // Móvil: fecha y hora en una columna, el botón a la derecha ocupando las dos filas
+    button {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+
+    @include tablet {
+      grid-template-columns: 150px 110px 1fr auto;
+
+      button {
+        grid-column: auto;
+        grid-row: auto;
+      }
+    }
+  }
+
+  &__fecha {
+    font-weight: 600;
+  }
+
+  &__extra {
+    color: $color-texto-suave;
+  }
+
+  &__anadir {
+    align-self: flex-start;
+  }
+
+  &__form {
+    max-width: none;
+    padding: 14px;
+    border-radius: $radio;
+    background-color: $color-fondo;
+  }
+}
