@@ -1,0 +1,204 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+// Bloques BEM que se repiten en varias pantallas: botones, avisos, tarjetas, tablas y formularios.
+
+// ---------- Botones (también para <Link> con aspecto de botón) ----------
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: $radio;
+  color: #fff;
+  background-color: $color-campo;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $color-campo-oscuro;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &--secundario {
+    color: $color-texto;
+    background-color: $color-superficie;
+    border-color: $color-borde;
+
+    &:hover {
+      background-color: $color-fondo;
+    }
+  }
+
+  &--peligro {
+    color: $color-rechazada;
+    background-color: $color-superficie;
+    border-color: $color-rechazada-fondo;
+
+    &:hover {
+      background-color: $color-rechazada-fondo;
+    }
+  }
+
+  &--pequeno {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+}
+
+// ---------- Avisos: error, éxito, cargando, vacío ----------
+.aviso {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: $radio;
+  font-size: 14px;
+  color: $color-texto-suave;
+  background-color: $color-superficie;
+  border: 1px solid $color-borde;
+
+  &--error {
+    color: $color-rechazada;
+    background-color: $color-rechazada-fondo;
+    border-color: transparent;
+  }
+
+  &--exito {
+    color: $color-confirmada;
+    background-color: $color-confirmada-fondo;
+    border-color: transparent;
+  }
+}
+
+// ---------- Tarjeta blanca ----------
+.tarjeta {
+  padding: 18px;
+  border: 1px solid $color-borde;
+  border-radius: $radio;
+  background-color: $color-superficie;
+
+  &__titulo {
+    margin-bottom: 12px;
+    font-size: 18px;
+  }
+}
+
+// ---------- Tabla con scroll horizontal en móvil ----------
+.tabla {
+  overflow-x: auto;
+  border: 1px solid $color-borde;
+  border-radius: $radio;
+  background-color: $color-superficie;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th,
+  td {
+    padding: 10px 14px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid $color-borde;
+  }
+
+  th {
+    color: $color-texto-suave;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  &__fila--inactiva td {
+    color: $color-texto-suave;
+  }
+
+  &__acciones {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+}
+
+// ---------- Formularios ----------
+.formulario {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+
+  &__fila {
+    display: grid;
+    gap: 16px;
+
+    @include tablet {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+
+    input,
+    select,
+    textarea {
+      padding: 10px 12px;
+      border: 1px solid $color-borde;
+      border-radius: $radio;
+      font: inherit;
+      font-weight: 400;
+      background-color: $color-superficie;
+
+      &:focus {
+        outline: 2px solid $color-campo;
+        border-color: transparent;
+      }
+    }
+
+    &--error input {
+      border-color: $color-rechazada;
+    }
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+
+    input {
+      width: 18px;
+      height: 18px;
+      accent-color: $color-campo;
+    }
+  }
+
+  &__error {
+    color: $color-rechazada;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  &__botones {
+    display: flex;
+    gap: 10px;
+  }
+}

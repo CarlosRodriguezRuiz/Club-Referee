@@ -4,6 +4,8 @@ import RutaProtegida from './components/RutaProtegida/RutaProtegida';
 import LoginPage from './pages/LoginPage';
 import DesignacionesPage from './pages/DesignacionesPage';
 import ArbitrosPage from './pages/ArbitrosPage';
+import ArbitroFormPage from './pages/ArbitroFormPage';
+import ArbitroDetallePage from './pages/ArbitroDetallePage';
 import CompeticionesPage from './pages/CompeticionesPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -24,6 +26,9 @@ function App() {
         <Route path="/" element={<Navigate to="/designaciones" />} />
         <Route path="designaciones" element={<DesignacionesPage />} />
         <Route path="arbitros" element={<ArbitrosPage />} />
+        <Route path="arbitros/nuevo" element={<ArbitroFormPage />} />
+        <Route path="arbitros/:id" element={<ArbitroDetallePage />} />
+        <Route path="arbitros/:id/editar" element={<ArbitroFormPage />} />
         <Route path="competiciones" element={<CompeticionesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

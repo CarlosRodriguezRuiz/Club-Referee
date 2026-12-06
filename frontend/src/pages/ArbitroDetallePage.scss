@@ -1,0 +1,93 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.ficha {
+  display: grid;
+  gap: 16px;
+
+  // Escritorio: datos a la izquierda (estrecho) y agenda a la derecha
+  @include escritorio {
+    grid-template-columns: 280px 1fr;
+    align-items: start;
+  }
+
+  &__volver {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  &__datos {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 16px;
+    margin: 0;
+    font-size: 14px;
+
+    dt {
+      color: $color-texto-suave;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__vacio {
+    margin: 0;
+    color: $color-texto-suave;
+  }
+}
+
+.agenda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid $color-borde;
+    font-size: 14px;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    @include tablet {
+      grid-template-columns: 170px 1fr auto;
+      align-items: center;
+    }
+  }
+
+  &__cuando,
+  &__donde {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span {
+      color: $color-texto-suave;
+    }
+  }
+
+  // En móvil, "dónde" ocupa la fila de abajo entera
+  &__donde {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    @include tablet {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    // .agenda__donde .agenda__motivo pesa más que .agenda__donde span: gana el rojo
+    .agenda__motivo {
+      color: $color-rechazada;
+    }
+  }
+}

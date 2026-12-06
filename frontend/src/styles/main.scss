@@ -1,5 +1,6 @@
 @use 'variables' as *;
 @use 'mixins' as *;
+@use 'comunes'; // botones, avisos, tarjetas, tablas y formularios
 
 // Estilos globales. Los de cada componente van en su propio .scss con nombres BEM.
 *,
@@ -24,4 +25,14 @@ h3 {
 
 a {
   color: $color-campo;
+}
+
+// Texto solo para lectores de pantalla (accesibilidad): existe pero no se ve
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

@@ -1,0 +1,32 @@
+@use '../../styles/variables' as *;
+
+.estado-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--sin_avisar,
+  &--inactivo {
+    color: $color-sin-avisar;
+    background-color: $color-sin-avisar-fondo;
+  }
+
+  &--avisada {
+    color: $color-avisada;
+    background-color: $color-avisada-fondo;
+  }
+
+  &--confirmada,
+  &--activo {
+    color: $color-confirmada;
+    background-color: $color-confirmada-fondo;
+  }
+
+  &--rechazada {
+    color: $color-rechazada;
+    background-color: $color-rechazada-fondo;
+  }
+}
