@@ -126,6 +126,9 @@
     }
 
     &__contenido {
+      // Un hijo de grid no encoge por debajo de su contenido (min-width: auto).
+      // Con 0, una tabla ancha hace scroll dentro de .tabla en vez de ensanchar la página.
+      min-width: 0;
       padding: 32px 40px;
     }
   }

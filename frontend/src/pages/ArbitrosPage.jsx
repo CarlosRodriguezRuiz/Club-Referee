@@ -36,7 +36,7 @@ function ArbitrosPage() {
 
   return (
     <>
-      <PageHeader titulo="Árbitros" subtitulo={result ? `${result.total} árbitros en la plantilla` : 'Plantilla de árbitros'}>
+      <PageHeader titulo="Árbitros" subtitulo={result ? `${result.total} ${result.total === 1 ? 'árbitro' : 'árbitros'} en la plantilla` : 'Plantilla de árbitros'}>
         <Link className="boton" to="/arbitros/nuevo">
           + Nuevo árbitro
         </Link>

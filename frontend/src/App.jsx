@@ -3,6 +3,7 @@ import Layout from './components/Layout/Layout';
 import RutaProtegida from './components/RutaProtegida/RutaProtegida';
 import LoginPage from './pages/LoginPage';
 import DesignacionesPage from './pages/DesignacionesPage';
+import DesignacionFormPage from './pages/DesignacionFormPage';
 import ArbitrosPage from './pages/ArbitrosPage';
 import ArbitroFormPage from './pages/ArbitroFormPage';
 import ArbitroDetallePage from './pages/ArbitroDetallePage';
@@ -27,6 +28,8 @@ function App() {
       >
         <Route path="/" element={<Navigate to="/designaciones" />} />
         <Route path="designaciones" element={<DesignacionesPage />} />
+        <Route path="designaciones/nueva" element={<DesignacionFormPage />} />
+        <Route path="designaciones/:id/editar" element={<DesignacionFormPage />} />
         <Route path="arbitros" element={<ArbitrosPage />} />
         <Route path="arbitros/nuevo" element={<ArbitroFormPage />} />
         <Route path="arbitros/:id" element={<ArbitroDetallePage />} />
