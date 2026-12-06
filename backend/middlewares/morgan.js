@@ -4,6 +4,11 @@
  */
 const morgan = require('morgan');
 
-morgan.token('body', (req) => JSON.stringify(req.body || {}));
+// La contraseña nunca se escribe en el log: se sustituye por asteriscos
+morgan.token('body', (req) => {
+  const body = { ...(req.body || {}) };
+  if (body.password) body.password = '***';
+  return JSON.stringify(body);
+});
 
 module.exports = morgan;
