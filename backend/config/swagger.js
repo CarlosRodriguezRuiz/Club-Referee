@@ -23,7 +23,8 @@ const options = {
         'pulsa **Authorize** (arriba a la derecha) y pégalo. A partir de ahí todas las rutas ' +
         'mandan la cabecera `Authorization: Bearer <token>`.',
     },
-    servers: [{ url: `http://localhost:${process.env.PORT || 3000}` }],
+    // En producción (Render) API_URL es la URL pública del servicio; en local, localhost
+    servers: [{ url: process.env.API_URL || `http://localhost:${process.env.PORT || 3000}` }],
 
     // Seguridad global: TODAS las rutas piden token salvo las que digan "security: []" (el login)
     security: [{ bearerAuth: [] }],

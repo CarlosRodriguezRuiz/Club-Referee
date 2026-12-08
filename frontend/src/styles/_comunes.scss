@@ -93,6 +93,7 @@
 
 // ---------- Tabla con scroll horizontal en móvil ----------
 .tabla {
+  position: relative; // contiene el .sr-only del <th>, que si no ensancha la página en móvil
   overflow-x: auto;
   border: 1px solid $color-borde;
   border-radius: $radio;
@@ -154,12 +155,14 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0; // deja que el campo encoja dentro del grid (si no, desborda a 375 px)
     font-size: 14px;
     font-weight: 600;
 
     input,
     select,
     textarea {
+      max-width: 100%;
       padding: 10px 12px;
       border: 1px solid $color-borde;
       border-radius: $radio;
