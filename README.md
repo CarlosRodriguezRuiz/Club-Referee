@@ -135,6 +135,20 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
+## Despliegue
+
+| | URL |
+|---|---|
+| Frontend (Vercel) | https://club-referee.vercel.app |
+| API (Render) | https://club-referee-api.onrender.com/api |
+| Swagger | https://club-referee-api.onrender.com/api-docs |
+
+- **Base de datos:** PostgreSQL en Render (plan Free, Frankfurt), cargada con `backend/queries.sql` y el admin creado con `npm run seed`.
+- **Backend:** Web Service de Render (Root Directory `backend`, `npm install` / `npm start`), con las variables `PG_*` de la conexión interna, `PG_SSL=true`, `ULTRA_SECRET_KEY` y `API_URL`.
+- **Frontend:** Vercel (Root Directory `frontend`, Vite) con `VITE_API_URL` apuntando a la API. `frontend/vercel.json` reescribe todas las rutas a `index.html` para que recargar una ruta de la SPA no dé 404.
+
+> Render Free se duerme: la primera petición puede tardar ~50 s.
+
 ## Flujo de trabajo con Git
 
 - `main`: versión entregable
